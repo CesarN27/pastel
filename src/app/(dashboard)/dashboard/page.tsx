@@ -1,19 +1,17 @@
-import {
-  BriefcaseBusiness,
-  Users,
-  Car,
-  Bell,
-} from "lucide-react";
+import { Bell, BriefcaseBusiness, Car, Users } from "lucide-react";
 
-import RevenueChart from "@/components/dashboard/revenue-chart";
 import ActivityFeed from "@/components/dashboard/activity-feed";
 import AlertsCenter from "@/components/dashboard/alerts-center";
-import LiveMap from "@/components/dashboard/LiveMap";
-
+import LiveMapDynamic from "@/components/dashboard/LiveMapDynamic";
+import RevenueChart from "@/components/dashboard/revenue-chart";
 import PageHeader from "@/components/ui/page-header";
 import StatCard from "@/components/ui/stat-card";
+import { getDrivers } from "@/lib/drivers";
+import { getEmployees } from "@/lib/employees";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const [employees, drivers] = await Promise.all([getEmployees(), getDrivers()]);
+
   return (
     <>
       <PageHeader
@@ -21,51 +19,14 @@ export default function DashboardPage() {
         description="Real-time metrics and global fleet status."
       />
 
-      {/* STATS */}
-      <div
-        className="
-        grid
-        grid-cols-1
-        md:grid-cols-2
-        xl:grid-cols-4
-        gap-6
-        "
-      >
-        <StatCard
-          title="Active Jobs"
-          value={128}
-          icon={BriefcaseBusiness}
-        />
-
-        <StatCard
-          title="Employees"
-          value={54}
-          icon={Users}
-        />
-
-        <StatCard
-          title="Drivers"
-          value={21}
-          icon={Car}
-        />
-
-        <StatCard
-          title="Alerts"
-          value={7}
-          icon={Bell}
-        />
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <StatCard title="Active Jobs" value={128} icon={BriefcaseBusiness} />
+        <StatCard title="Employees" value={employees.length} icon={Users} />
+        <StatCard title="Drivers" value={drivers.length} icon={Car} />
+        <StatCard title="Alerts" value={7} icon={Bell} />
       </div>
 
-      {/* CHART + ACTIVITY */}
-      <div
-        className="
-        mt-8
-        grid
-        grid-cols-1
-        xl:grid-cols-12
-        gap-6
-        "
-      >
+      <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="xl:col-span-8">
           <RevenueChart />
         </div>
@@ -75,18 +36,9 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* MAP + ALERTS */}
-      <div
-        className="
-        mt-8
-        grid
-        grid-cols-1
-        xl:grid-cols-12
-        gap-6
-        "
-      >
+      <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="xl:col-span-8">
-          <LiveMap />
+          <LiveMapDynamic employees={employees} drivers={drivers} />
         </div>
 
         <div className="xl:col-span-4">

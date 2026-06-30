@@ -1,5 +1,7 @@
 import "./globals.css";
 
+
+
 export const metadata = {
   title: "Pastelería Dashboard",
   description: "Management Platform",

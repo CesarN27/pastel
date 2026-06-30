@@ -1,60 +1,28 @@
-import PageHeader from "@/components/ui/page-header";
 import EmployeeCard from "@/components/employees/employee-card";
+import PageHeader from "@/components/ui/page-header";
+import { getEmployees } from "@/lib/employees";
 
-const employees = [
-  {
-    name: "Andrea Torres",
-    role: "VIP Specialist",
-    rating: 4.9,
-    services: 158,
-    online: true,
-  },
+export default async function EmployeesPage() {
+  const employees = await getEmployees();
 
-  {
-    name: "Fernanda Ruiz",
-    role: "Massage Therapist",
-    rating: 4.8,
-    services: 201,
-    online: true,
-  },
-
-  {
-    name: "Valeria Gómez",
-    role: "Escort Premium",
-    rating: 5.0,
-    services: 94,
-    online: false,
-  },
-
-  {
-    name: "Camila López",
-    role: "VIP Specialist",
-    rating: 4.7,
-    services: 131,
-    online: true,
-  },
-];
-
-export default function EmployeesPage() {
   return (
     <>
       <PageHeader
         title="Employees"
-        description="Manage employees and monitor performance."
+        description={`${employees.length} perfiles cargados desde BackendCitas.`}
       />
 
-      <div
-        className="
-        grid
-        md:grid-cols-2
-        xl:grid-cols-4
-        gap-6
-        "
-      >
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         {employees.map((employee) => (
           <EmployeeCard
-            key={employee.name}
-            {...employee}
+            key={employee.id}
+            id={employee.id}
+            name={employee.nombreArtistico}
+            realName={employee.nombreReal}
+            photoUrl={employee.fotoPerfilUrl}
+            pricePerHour={employee.precioBaseHora}
+            available={employee.disponible}
+            catalogActive={employee.catalogoActivo}
           />
         ))}
       </div>

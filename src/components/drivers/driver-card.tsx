@@ -1,40 +1,35 @@
 import {
- Car,
  MapPin,
- Navigation,
+ Phone,
 } from "lucide-react";
+import Link from "next/link";
 
 type Props = {
+ id: string;
  name: string;
- vehicle: string;
- plate: string;
- location: string;
- status: string;
+ phone: string;
+ available: boolean;
+ latitude?: string | null;
+ longitude?: string | null;
 };
 
 export default function DriverCard({
+ id,
  name,
- vehicle,
- plate,
- location,
- status,
+ phone,
+ available,
+ latitude,
+ longitude,
 }: Props) {
 
- const statusColor = {
-  Available:
-   "bg-green-500/20 text-green-400",
-
-  Busy:
-   "bg-yellow-500/20 text-yellow-400",
-
-  Offline:
-   "bg-red-500/20 text-red-400",
- };
+ const hasLocation = Boolean(latitude && longitude);
 
  return (
-  <div
+  <Link
+   href={`/drivers/${id}`}
    className="
-   rounded-3xl
+   block
+   rounded-2xl
    border
    border-zinc-800
    bg-zinc-950
@@ -65,33 +60,26 @@ export default function DriverCard({
       py-1
       rounded-full
       text-xs
-      ${statusColor[
-        status as keyof typeof statusColor
-      ]}
+      ${available ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}
      `}
     >
-     {status}
+     {available ? "Disponible" : "Ocupado"}
     </span>
    </div>
 
    <div className="mt-5 space-y-3">
     <div className="flex items-center gap-3">
-      <Car size={18} />
-      <span>{vehicle}</span>
-    </div>
-
-    <div className="flex items-center gap-3">
-      <Navigation size={18} />
-      <span>{plate}</span>
+      <Phone size={18} />
+      <span>{phone}</span>
     </div>
 
     <div className="flex items-center gap-3">
       <MapPin size={18} />
-      <span>{location}</span>
+      <span>{hasLocation ? `${latitude}, ${longitude}` : "Sin ubicación"}</span>
     </div>
    </div>
 
-   <button
+   <div
     className="
     mt-6
     w-full
@@ -102,10 +90,11 @@ export default function DriverCard({
     font-medium
     hover:bg-yellow-400
     transition
+    text-center
     "
    >
-    View On Map
-   </button>
-  </div>
+    Ver perfil
+   </div>
+  </Link>
  );
 }

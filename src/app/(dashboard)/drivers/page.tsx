@@ -1,63 +1,30 @@
-import PageHeader from "@/components/ui/page-header";
 import DriverCard from "@/components/drivers/driver-card";
+import PageHeader from "@/components/ui/page-header";
+import { getDrivers } from "@/lib/drivers";
 
-const drivers = [
- {
-  name: "Carlos Medina",
-  vehicle: "Nissan Versa",
-  plate: "GTR-192-A",
-  location: "Celaya Centro",
-  status: "Available",
- },
+export default async function DriversPage() {
+  const drivers = await getDrivers();
 
- {
-  name: "Luis Torres",
-  vehicle: "Kia Rio",
-  plate: "ABC-927-K",
-  location: "Galerías Celaya",
-  status: "Busy",
- },
+  return (
+    <>
+      <PageHeader
+        title="Drivers"
+        description={`${drivers.length} choferes cargados desde BackendCitas.`}
+      />
 
- {
-  name: "Miguel Flores",
-  vehicle: "Mazda 3",
-  plate: "MZT-882-P",
-  location: "Alameda",
-  status: "Available",
- },
-
- {
-  name: "Roberto Ruiz",
-  vehicle: "Chevrolet Aveo",
-  plate: "KLP-110-Z",
-  location: "Offline",
-  status: "Offline",
- },
-];
-
-export default function DriversPage() {
- return (
-  <>
-   <PageHeader
-    title="Drivers"
-    description="Monitor drivers and fleet activity."
-   />
-
-   <div
-    className="
-    grid
-    md:grid-cols-2
-    xl:grid-cols-4
-    gap-6
-    "
-   >
-    {drivers.map((driver) => (
-     <DriverCard
-      key={driver.plate}
-      {...driver}
-     />
-    ))}
-   </div>
-  </>
- );
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        {drivers.map((driver) => (
+          <DriverCard
+            key={driver.id}
+            id={driver.id}
+            name={driver.nombre}
+            phone={driver.telefono}
+            available={driver.disponible}
+            latitude={driver.ubicacionLat}
+            longitude={driver.ubicacionLng}
+          />
+        ))}
+      </div>
+    </>
+  );
 }

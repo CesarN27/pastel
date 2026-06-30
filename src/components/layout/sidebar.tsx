@@ -9,8 +9,7 @@ import {
  Map,
  Bell,
  BarChart3,
- BookImage,
- Bot
+ BookImage
 } from "lucide-react";
 import AssistantWidget from "@/components/ai/assistant-widget";
 

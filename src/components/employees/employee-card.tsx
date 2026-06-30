@@ -1,43 +1,49 @@
-import { Star, Circle } from "lucide-react";
+import { Circle, DollarSign, Star } from "lucide-react";
+import Link from "next/link";
 
 type Props = {
+  id: string;
   name: string;
-  role: string;
-  rating: number;
-  services: number;
-  online: boolean;
+  realName: string;
+  photoUrl?: string | null;
+  pricePerHour: string;
+  available: boolean;
+  catalogActive: boolean;
 };
 
 export default function EmployeeCard({
+  id,
   name,
-  role,
-  rating,
-  services,
-  online,
+  realName,
+  photoUrl,
+  pricePerHour,
+  available,
+  catalogActive,
 }: Props) {
   return (
-    <div
+    <Link
+      href={`/employees/${id}`}
       className="
+      block
       bg-zinc-950
       border
       border-zinc-800
-      rounded-3xl
+      rounded-2xl
       p-6
       hover:border-yellow-500/40
       transition-all
       "
     >
       <div className="flex items-center gap-4">
-        <div
-          className="
-          h-14
-          w-14
-          rounded-full
-          bg-gradient-to-br
-          from-yellow-500
-          to-yellow-700
-          "
-        />
+        {photoUrl ? (
+          <img
+            src={photoUrl}
+            alt={name}
+            className="h-14 w-14 rounded-full object-cover"
+          />
+        ) : (
+          <div className="h-14 w-14 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-700" />
+        )}
 
         <div>
           <h3 className="font-semibold text-white">
@@ -45,7 +51,7 @@ export default function EmployeeCard({
           </h3>
 
           <p className="text-zinc-400 text-sm">
-            {role}
+            {realName}
           </p>
         </div>
       </div>
@@ -57,36 +63,32 @@ export default function EmployeeCard({
             className="text-yellow-500"
           />
 
-          <span>{rating}</span>
+          <span>{catalogActive ? "Catálogo activo" : "Catálogo inactivo"}</span>
         </div>
 
-        <div>
-          <span className="text-zinc-400">
-            Services:
-          </span>{" "}
-          {services}
+        <div className="flex items-center gap-2">
+          <DollarSign size={16} className="text-zinc-400" />
+          <span>${Number(pricePerHour).toLocaleString("es-MX")}/h</span>
         </div>
 
         <div className="flex items-center gap-2">
           <Circle
             size={12}
             fill={
-              online ? "#22c55e" : "#ef4444"
+              available ? "#22c55e" : "#ef4444"
             }
             className={
-              online
+              available
                 ? "text-green-500"
                 : "text-red-500"
             }
           />
 
           <span>
-            {online
-              ? "Online"
-              : "Offline"}
+            {available ? "Disponible" : "No disponible"}
           </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

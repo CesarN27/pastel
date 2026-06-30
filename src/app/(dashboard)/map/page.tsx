@@ -1,15 +1,19 @@
+import LiveMapDynamic from "@/components/dashboard/LiveMapDynamic";
 import PageHeader from "@/components/ui/page-header";
-import LiveMap from "@/components/dashboard/LiveMap";
+import { getDrivers } from "@/lib/drivers";
+import { getEmployees } from "@/lib/employees";
 
-export default function MapPage() {
- return (
-  <>
-   <PageHeader
-    title="Live Operations Map"
-    description="Drivers, employees and active services in real time."
-   />
+export default async function MapPage() {
+  const [employees, drivers] = await Promise.all([getEmployees(), getDrivers()]);
 
-   <LiveMap />
-  </>
- );
+  return (
+    <>
+      <PageHeader
+        title="Live Operations Map"
+        description="Drivers and employees from BackendCitas."
+      />
+
+      <LiveMapDynamic employees={employees} drivers={drivers} />
+    </>
+  );
 }

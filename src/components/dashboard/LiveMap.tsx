@@ -1,163 +1,124 @@
 "use client";
 
-import {
- MapContainer,
- TileLayer,
- Marker,
- Popup,
-} from "react-leaflet";
-
+import type { Driver, Employee } from "@/lib/types";
 import L from "leaflet";
-
 import "leaflet/dist/leaflet.css";
+import { useEffect } from "react";
+import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 
-const driverIcon = new L.DivIcon({
- html: `
- <div style="
- background:#22c55e;
- width:18px;
- height:18px;
- border-radius:999px;
- border:3px solid white;
- ">
- </div>
- `,
- className: "",
-});
+type Props = {
+  employees: Employee[];
+  drivers: Driver[];
+};
 
-const employeeIcon = new L.DivIcon({
- html: `
- <div style="
- background:#a855f7;
- width:18px;
- height:18px;
- border-radius:999px;
- border:3px solid white;
- ">
- </div>
- `,
- className: "",
-});
+function toPosition(lat?: string | null, lng?: string | null) {
+  if (!lat || !lng) return null;
 
-const serviceIcon = new L.DivIcon({
- html: `
- <div style="
- background:#eab308;
- width:18px;
- height:18px;
- border-radius:999px;
- border:3px solid white;
- ">
- </div>
- `,
- className: "",
-});
+  const position: [number, number] = [Number(lat), Number(lng)];
 
-const drivers = [
- {
-  id: 1,
-  name: "Carlos Medina",
-  position: [20.5235, -100.8157],
- },
+  if (Number.isNaN(position[0]) || Number.isNaN(position[1])) {
+    return null;
+  }
 
- {
-  id: 2,
-  name: "Luis Torres",
-  position: [20.5150, -100.8000],
- },
-];
+  return position;
+}
 
-const employees = [
- {
-  id: 1,
-  name: "Andrea Torres",
-  position: [20.5290, -100.8100],
- },
+function RecenterMap({ center }: { center: [number, number] }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(center, map.getZoom());
+  }, [center, map]);
+  return null;
+}
 
- {
-  id: 2,
-  name: "Valeria Gómez",
-  position: [20.5190, -100.8230],
- },
-];
+export default function LiveMap({ employees, drivers }: Props) {
+  const driverIcon = L.divIcon({
+    html: `
+    <div style="
+    background:#22c55e;
+    width:18px;
+    height:18px;
+    border-radius:999px;
+    border:3px solid white;
+    ">
+    </div>
+    `,
+    className: "",
+  });
 
-const services = [
- {
-  id: "S-1052",
-  position: [20.5220, -100.8060],
- },
+  const employeeIcon = L.divIcon({
+    html: `
+    <div style="
+    background:#a855f7;
+    width:18px;
+    height:18px;
+    border-radius:999px;
+    border:3px solid white;
+    ">
+    </div>
+    `,
+    className: "",
+  });
+  const driverMarkers = drivers
+    .map((driver) => ({
+      ...driver,
+      position: toPosition(driver.ubicacionLat, driver.ubicacionLng),
+    }))
+    .filter(
+      (driver): driver is typeof driver & { position: [number, number] } =>
+        Boolean(driver.position),
+    );
+  const employeeMarkers = employees
+    .map((employee) => ({
+      ...employee,
+      position: toPosition(employee.ubicacionLat, employee.ubicacionLng),
+    }))
+    .filter(
+      (employee): employee is typeof employee & { position: [number, number] } =>
+        Boolean(employee.position),
+    );
+  const center =
+    driverMarkers[0]?.position ??
+    employeeMarkers[0]?.position ??
+    ([20.5235, -100.8157] as [number, number]);
 
- {
-  id: "S-1053",
-  position: [20.5310, -100.8180],
- },
-];
+  return (
+    <div className="h-[550px] overflow-hidden rounded-2xl border border-zinc-800">
+      <MapContainer
+        center={center}
+        zoom={13}
+        style={{
+          width: "100%",
+          height: "100%",
+        }}
+      >
+        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <RecenterMap center={center} />
 
-export default function LiveMap() {
- return (
-  <div
-   className="
-   h-[550px]
-   rounded-3xl
-   overflow-hidden
-   border
-   border-zinc-800
-   "
-  >
-   <MapContainer
-    center={[20.5235, -100.8157]}
-    zoom={13}
-    style={{
-     width: "100%",
-     height: "100%",
-    }}
-   >
-    <TileLayer
-     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-    />
+        {driverMarkers.map((driver) => (
+          <Marker key={driver.id} position={driver.position} icon={driverIcon}>
+            <Popup>
+              Driver
+              <br />
+              {driver.nombre}
+            </Popup>
+          </Marker>
+        ))}
 
-    {drivers.map((driver) => (
-     <Marker
-      key={driver.id}
-      position={driver.position as [number, number]}
-      icon={driverIcon}
-     >
-      <Popup>
-       🚗 Driver
-       <br />
-       {driver.name}
-      </Popup>
-     </Marker>
-    ))}
-
-    {employees.map((employee) => (
-     <Marker
-      key={employee.id}
-      position={employee.position as [number, number]}
-      icon={employeeIcon}
-     >
-      <Popup>
-       👩 Employee
-       <br />
-       {employee.name}
-      </Popup>
-     </Marker>
-    ))}
-
-    {services.map((service) => (
-     <Marker
-      key={service.id}
-      position={service.position as [number, number]}
-      icon={serviceIcon}
-     >
-      <Popup>
-       🟡 Active Service
-       <br />
-       {service.id}
-      </Popup>
-     </Marker>
-    ))}
-   </MapContainer>
-  </div>
- );
+        {employeeMarkers.map((employee) => (
+          <Marker
+            key={employee.id}
+            position={employee.position}
+            icon={employeeIcon}
+          >
+            <Popup>
+              Employee
+              <br />
+              {employee.nombreArtistico}
+            </Popup>
+          </Marker>
+        ))}
+      </MapContainer>
+    </div>
+  );
 }
